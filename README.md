@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/repo-logo.svg" alt="ai-engineering logo" width="100%">
+</p>
+
 # AI 엔지니어링: 3대 AI로 배우는 4가지 레이어
 
 AI 시스템을 구축할 때 반드시 고려해야 하는 **4가지 핵심 레이어(프롬프트 · 컨텍스트 · 하네스 · 루프)**를,
