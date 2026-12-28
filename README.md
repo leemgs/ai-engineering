@@ -69,15 +69,28 @@ Tool Use와 MCP(Model Context Protocol) 기반의 에이전트 구성에 최적�
 ai-engineering/
 ├── README.md              # 본 문서 (3대 AI 개요 + 4가지 레이어 요약)
 ├── documents/
-│   ├── claude.md          # Claude(클로드) 기준 4가지 레이어 상세
-│   ├── gemini.md          # Gemini(제미나이) 기준 4가지 레이어 상세
-│   └── chatgpt.md         # ChatGPT(챗지피티) 기준 4가지 레이어 상세
-├── img/
-│   ├── ai-engineering-4-layers.png            # 4가지 레이어 개념도
-│   ├── claude-code-proejct-structure.png      # Claude Code 프로젝트 구조
-│   ├── gemini-cli-project-structure.png       # Gemini CLI 프로젝트 구조
-│   └── chatgpt-codex-project-structure.png    # Codex CLI(ChatGPT) 프로젝트 구조
-└── scripts/
-    └── system_prompt.md   # 데이터셋 법적 리스크 검토 시스템 프롬프트
-                           # (문장 끝에 클릭 가능한 출처 링크 [N] 자동 명시)
+│   ├── claude.md          # Claude(클로드) 기준 4가지 레이어 상세 (anthropic SDK 예제)
+│   ├── gemini.md          # Gemini(제미나이) 기준 4가지 레이어 상세 (Gemini SDK 예제)
+│   └── chatgpt.md         # ChatGPT(챗지피티) 기준 4가지 레이어 상세 (openai SDK 예제)
+└── img/
+    ├── ai-engineering-4-layers.png            # 4가지 레이어 개념도
+    └── claude-code-proejct-structure.png      # Claude Code 프로젝트 구조
 ```
+
+> `documents/gemini.md`와 `documents/chatgpt.md`가 참조하는 `img/gemini-cli-project-structure.png`,
+> `img/chatgpt-codex-project-structure.png` 이미지는 아직 저장소에 포함되어 있지 않습니다.
+
+---
+
+## ▶️ 예제 코드 실행
+
+각 문서의 하네스·루프 예제는 Python 코드 조각입니다. 실행하려면 해당 SDK를 설치하고 API 키를 환경 변수로 설정하세요
+(키 값은 코드나 저장소에 넣지 마세요).
+
+| 문서 | 패키지 | API 키 환경 변수 |
+| :--- | :--- | :--- |
+| `documents/claude.md` | `anthropic` | `ANTHROPIC_API_KEY` |
+| `documents/gemini.md` | `google-genai` | `GEMINI_API_KEY` |
+| `documents/chatgpt.md` | `openai` | `OPENAI_API_KEY` |
+
+이 저장소에는 빌드 단계나 자동화된 테스트가 없습니다.
