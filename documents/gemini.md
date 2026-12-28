@@ -60,7 +60,7 @@ AI 모델이 서비스 내에서 안정적으로 작동하도록 돕는 **코드
     user_input = "나 오늘 우울해"
 
     # [하네스 기능 1] 입력값 검증
-    if len(user_input) < 2:
+    if len(user_input.strip()) < 2:
         print("질문이 너무 짧습니다.")
         exit()
 
@@ -78,10 +78,15 @@ AI 모델이 서비스 내에서 안정적으로 작동하도록 돕는 **코드
     # [하네스 기능 2] 출력 검증 및 예외 처리 (JSON 파싱 에러 방지)
     try:
         result = json.loads(response.text)
+        if not isinstance(result, dict) or not all(
+            isinstance(result.get(key), str) and result[key].strip()
+            for key in ('book', 'reason')
+        ):
+            raise ValueError('Invalid recommendation')
         print(f"추천 도서: {result['book']}")
-    except json.JSONDecodeError:
-        # 제미나이가 형식을 어겼을 때 에러를 터뜨리지 않고 부드럽게 대처하는 로직
-        print("AI가 형식을 지키지 않아 재요청 등의 예외 처리를 수행합니다.")
+    except (ValueError, TypeError, AttributeError, IndexError):
+        # 응답 구조가 올바르지 않으면 추천을 출력하지 않음
+        print("응답 형식 오류: 추천을 표시하지 않습니다.")
     ```
 
 ---
@@ -115,9 +120,19 @@ AI가 단발성 답변으로 끝내는 것이 아니라, 특정 기준이나 목
     # 루프 제어 변수 (무한 루프 방지)
     max_turns = 3
     current_turn = 0
+    approved = None
 
     # 1차 초안 생성
     draft_recommendation = ask_gemini(system_context, user_complaint)
+
+    def parse_recommendation(raw):
+        result = json.loads(raw)
+        if not isinstance(result, dict) or not all(
+            isinstance(result.get(key), str) and result[key].strip()
+            for key in ('book_title', 'reason')
+        ):
+            raise ValueError('Invalid recommendation')
+        return result
 
     while current_turn < max_turns:
         current_turn += 1
@@ -137,36 +152,51 @@ AI가 단발성 답변으로 끝내는 것이 아니라, 특정 기준이나 목
         """
 
         critic_result_raw = ask_gemini("너는 엄격한 검수관이야. JSON으로만 답해.", critic_prompt)
-        critic_result = json.loads(critic_result_raw)
+        try:
+            candidate = parse_recommendation(draft_recommendation)
+            critic_result = json.loads(critic_result_raw)
+            if not isinstance(critic_result, dict) or type(critic_result.get("is_passed")) is not bool:
+                raise ValueError("Invalid critic decision")
+            if not isinstance(critic_result.get("feedback"), str):
+                raise ValueError("Invalid critic feedback")
+        except (ValueError, TypeError):
+            print("검증할 수 없는 응답입니다. 추천을 중단합니다.")
+            break
 
         if critic_result["is_passed"]:
+            approved = candidate
             print("✅ 검수 통과! 사용자에게 최종 답변을 전송합니다.\n")
             break
         else:
             print(f"❌ 검수 탈락! 사유: {critic_result['feedback']}")
-            print("💡 답변을 수정하기 위해 루프를 재가동합니다.\n")
 
+            if current_turn == max_turns:
+                break
+
+            print("💡 답변을 수정하기 위해 루프를 재가동합니다.\n")
             # 피드백을 반영하여 초안 업데이트 후 루프 재진입
-            fix_prompt = f"이전 답변 거절 사유: {critic_result['feedback']}. 이를 반영해서 다시 추천해줘."
+            fix_prompt = f"원래 사용자 요구사항: {user_complaint}\n이전 답변: {draft_recommendation}\n거절 사유: {critic_result['feedback']}\n이를 반영해서 다시 추천해줘."
             draft_recommendation = ask_gemini(system_context, fix_prompt)
 
     # 최종 결과 출력
-    final_output = json.loads(draft_recommendation)
-    print(f"📚 최종 추천 도서: {final_output['book_title']}")
+    if approved is None:
+        print("검수 통과한 추천이 없습니다.")
+    else:
+        print(f"📚 최종 추천 도서: {approved['book_title']}")
     ```
 
 ---
 
 ## 💡 요약 및 결론
 - **프롬프트와 컨텍스트**만 사용하면 AI가 가끔 주의사항을 누락하거나 환각(Hallucination) 현상을 보여 실패한 답변이 유저에게 그대로 노출될 수 있습니다.
-- **하네스와 루프** 레이어를 결합하여 파이프라인을 구축하면, 유저에게 전달되기 전에 시스템 내부에서 AI가 알아서 스크리닝하고 완벽하게 정제된 결과물만 보장할 수 있습니다.
+- **하네스와 루프** 레이어를 결합하여 파이프라인을 구축하면, 유저에게 전달되기 전에 시스템 내부에서 형식 오류와 검수 실패를 걸러낼 수 있습니다. 자체 검수만으로 사실 정확성을 보장할 수는 없습니다.
 
 ---
 
 ## 🗂️ Gemini CLI 프로젝트 구조
 멀티모달·초장문 컨텍스트·구글 생태계 연동을 위한 Gemini CLI의 프로젝트 설정 구조입니다.
 
-![Gemini CLI 프로젝트 구조](../img/gemini-cli-project-structure.png)
+> Gemini CLI 프로젝트 구조 이미지는 아직 저장소에 포함되어 있지 않습니다.
 
 ---
 

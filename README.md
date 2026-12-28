@@ -59,7 +59,7 @@ Tool Use와 MCP(Model Context Protocol) 기반의 에이전트 구성에 최적�
 
 ## 💡 결론
 - **프롬프트와 컨텍스트**만으로는 AI가 주의사항을 누락하거나 환각(Hallucination)을 일으킨 답변이 그대로 노출될 수 있습니다.
-- **하네스와 루프** 레이어를 결합해 파이프라인을 구축하면, 어떤 AI를 쓰든 유저에게 전달되기 전에 시스템 내부에서 스스로 검증하고 정제된 결과물만 보장할 수 있습니다.
+- **하네스와 루프** 레이어를 결합해 파이프라인을 구축하면, 어떤 AI를 쓰든 유저에게 전달되기 전에 시스템 내부에서 스스로 검증하고 형식 오류와 검수 실패를 걸러낼 수 있습니다. 다만 모델의 자체 검수만으로 사실 정확성이 보장되지는 않습니다.
 
 ---
 
@@ -77,8 +77,8 @@ ai-engineering/
     └── claude-code-proejct-structure.png      # Claude Code 프로젝트 구조
 ```
 
-> `documents/gemini.md`와 `documents/chatgpt.md`가 참조하는 `img/gemini-cli-project-structure.png`,
-> `img/chatgpt-codex-project-structure.png` 이미지는 아직 저장소에 포함되어 있지 않습니다.
+> `documents/gemini.md`와 `documents/chatgpt.md`에서 설명하는
+> Gemini CLI 및 Codex CLI 프로젝트 구조 이미지는 아직 저장소에 포함되어 있지 않습니다.
 
 ---
 
@@ -93,4 +93,6 @@ ai-engineering/
 | `documents/gemini.md` | `google-genai` | `GEMINI_API_KEY` |
 | `documents/chatgpt.md` | `openai` | `OPENAI_API_KEY` |
 
-이 저장소에는 빌드 단계나 자동화된 테스트가 없습니다.
+루프 예제는 최대 검수 횟수 안에 올바른 JSON 구조와 명시적인 검수 통과 판정을 받은 결과만 출력합니다. 검수는 사실 정확성을 보장하지 않으며, 실제 API 호출 실패는 별도의 예외 처리 대상입니다.
+
+이 저장소에는 빌드 단계가 없습니다. API 없이 예제의 JSON 처리 및 루프 동작을 검증하려면 `python -m unittest discover -s tests -v`를 실행하세요.
